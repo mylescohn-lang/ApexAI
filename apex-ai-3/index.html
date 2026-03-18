@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Apex AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --black:#070707;--off:#0d0d0d;--card:#111;
+  --green:#00e676;--green-bright:#4dff9c;
+  --green-muted:rgba(0,230,118,0.08);--green-border:rgba(0,230,118,0.22);
+  --white:#edeae2;--gray:#6b6b5f;--gray-mid:#9e9e90;
+  --border:rgba(255,255,255,0.07);
+  --kids:#fbbf24;--kids-muted:rgba(251,191,36,0.1);--kids-border:rgba(251,191,36,0.25);
+}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--black);color:var(--white);overflow-x:hidden}
+h1{font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(3.8rem,8.5vw,8rem);line-height:0.92;letter-spacing:-0.04em}
+h2{font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(2.2rem,4vw,3.4rem);line-height:1.02;letter-spacing:-0.035em}
+h3{font-family:'Syne',sans-serif;font-weight:700;font-size:1.15rem;line-height:1.25}
+h4{font-family:'Syne',sans-serif;font-weight:700;font-size:0.88rem}
+p{font-size:0.92rem;line-height:1.75;color:var(--gray-mid)}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:1rem 3rem;background:rgba(7,7,7,0.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+.logo-wrap{display:flex;align-items:center;gap:0.7rem;text-decoration:none}
+.logo-text{font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;letter-spacing:-0.02em;color:var(--white)}
+.logo-text span{color:var(--green)}
+.nav-links{display:flex;gap:2.25rem;list-style:none}
+.nav-links a{text-decoration:none;font-size:0.82rem;color:var(--gray);transition:color 0.2s}
+.nav-links a:hover{color:var(--white)}
+.nav-cta{background:var(--green);color:#000;border:none;padding:0.58rem 1.35rem;border-radius:4px;font-family:'Inter',sans-serif;font-size:0.82rem;font-weight:600;cursor:pointer;transition:all 0.18s}
+.nav-cta:hover{background:var(--green-bright)}
+
+/* HERO */
+.hero{min-height:94vh;display:flex;align-items:center;padding:7rem 3rem 5rem;position:relative;overflow:hidden}
+.hero-glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 800px 600px at 80% 40%,rgba(0,230,118,0.055) 0%,transparent 70%)}
+.dotgrid{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(rgba(255,255,255,0.06) 1px,transparent 1px);background-size:30px 30px}
+.hero-inner{position:relative;z-index:2;max-width:860px}
+.tag{display:inline-flex;align-items:center;gap:0.5rem;background:var(--green-muted);border:1px solid var(--green-border);color:var(--green);font-size:0.68rem;font-weight:500;letter-spacing:0.12em;text-transform:uppercase;padding:0.32rem 0.9rem;border-radius:100px;margin-bottom:2.5rem;opacity:0;animation:rise 0.5s 0.1s forwards}
+.tdot{width:5px;height:5px;border-radius:50%;background:var(--green);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+.hero h1{color:var(--white);margin-bottom:1.75rem;opacity:0;animation:rise 0.6s 0.2s forwards}
+.hero h1 .green{color:var(--green)}
+.hero h1 .ghost{color:transparent;-webkit-text-stroke:1.5px rgba(237,234,226,0.18)}
+.hero-sub{font-size:1.05rem;color:var(--gray-mid);line-height:1.8;max-width:460px;margin-bottom:3rem;font-weight:300;opacity:0;animation:rise 0.6s 0.35s forwards}
+.hero-btns{display:flex;gap:0.875rem;flex-wrap:wrap;opacity:0;animation:rise 0.6s 0.5s forwards}
+.btn-g{background:var(--green);color:#000;border:none;padding:0.875rem 2rem;border-radius:4px;font-family:'Inter',sans-serif;font-size:0.88rem;font-weight:600;cursor:pointer;transition:all 0.18s}
+.btn-g:hover{background:var(--green-bright);transform:translateY(-2px)}
+.btn-ghost{background:transparent;color:var(--white);border:1px solid var(--border);padding:0.875rem 2rem;border-radius:4px;font-family:'Inter',sans-serif;font-size:0.88rem;cursor:pointer;transition:all 0.18s}
+.btn-ghost:hover{border-color:rgba(255,255,255,0.2);transform:translateY(-2px)}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.stat{padding:2rem 1.5rem;border-right:1px solid var(--border);text-align:center}
+.stat:last-child{border-right:none}
+.stat-num{font-family:'Syne',sans-serif;font-weight:800;font-size:2.6rem;color:var(--green);letter-spacing:-0.04em;line-height:1}
+.stat-label{font-size:0.7rem;color:var(--gray);text-transform:uppercase;letter-spacing:0.1em;margin-top:0.4rem}
+
+/* MARQUEE */
+.marquee-wrap{overflow:hidden;padding:0.95rem 0;background:var(--green)}
+.marquee-track{display:flex;gap:3rem;animation:ticker 20s linear infinite;white-space:nowrap}
+.m-item{font-family:'Syne',sans-serif;font-size:0.7rem;font-weight:700;letter-spacing:0.16em;color:#000;display:flex;align-items:center;gap:1.5rem}
+.m-sep{width:3px;height:3px;border-radius:50%;background:rgba(0,0,0,0.3)}
+@keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* SECTIONS */
+.wrap{padding:6rem 3rem;max-width:1160px;margin:0 auto}
+.label{font-size:0.67rem;font-weight:500;letter-spacing:0.18em;text-transform:uppercase;color:var(--green);margin-bottom:0.9rem;display:flex;align-items:center;gap:0.65rem}
+.label::before{content:'';width:20px;height:1px;background:var(--green);flex-shrink:0}
+
+/* SERVICES */
+.svc-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--border);border-radius:8px;overflow:hidden;border:1px solid var(--border)}
+.svc{background:var(--off);padding:2.75rem;position:relative;overflow:hidden;transition:background 0.25s}
+.svc:hover{background:#141414}
+.svc::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:var(--green);transform:scaleX(0);transform-origin:left;transition:transform 0.32s}
+.svc:hover::after{transform:scaleX(1)}
+.svc-tag{font-size:0.62rem;font-weight:500;letter-spacing:0.2em;text-transform:uppercase;color:var(--green);opacity:0.65;margin-bottom:1.25rem}
+.svc h3{color:var(--white);margin-bottom:0.7rem}
+
+/* PROCESS */
+.process-bg{background:var(--off);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:6rem 3rem}
+.process-inner{max-width:1160px;margin:0 auto}
+.steps-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:4rem}
+.step-item{padding:0 2.5rem 0 0;position:relative}
+.step-item+.step-item{padding:0 2.5rem 0 2.5rem;border-left:1px solid var(--border)}
+.step-item:last-child{padding-right:0}
+.step-arrow{position:absolute;top:0.25rem;right:-13px;z-index:2;width:26px;height:26px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center}
+.step-arrow svg{width:9px;height:9px}
+.step-item:last-child .step-arrow{display:none}
+.step-n{font-family:'Syne',sans-serif;font-size:3rem;font-weight:800;color:rgba(255,255,255,0.04);line-height:1;margin-bottom:1.25rem}
+.step-item h4{color:var(--white);margin-bottom:0.5rem;font-size:0.88rem;letter-spacing:0.02em;text-transform:uppercase}
+.step-item p{font-size:0.82rem}
+
+/* WHY */
+.why-layout{display:grid;grid-template-columns:5fr 7fr;gap:6rem;align-items:start}
+.why-left h2{color:var(--white);margin-bottom:1.25rem}
+.why-left p{margin-bottom:2.5rem}
+.why-items{display:flex;flex-direction:column}
+.why-item{padding:1.4rem 0;border-top:1px solid var(--border);display:flex;gap:1.2rem;align-items:flex-start}
+.why-ico{width:36px;height:36px;border-radius:4px;background:var(--green-muted);border:1px solid var(--green-border);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.why-ico svg{width:16px;height:16px;stroke:var(--green);fill:none;stroke-width:2}
+.why-item h4{color:var(--white);margin-bottom:0.3rem}
+.why-item p{font-size:0.82rem}
+
+/* PRICING */
+.pricing-bg{background:var(--off);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:6rem 3rem}
+.pricing-inner{max-width:1160px;margin:0 auto}
+.p-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-top:4rem}
+.p-card{background:var(--card);padding:1.75rem 1.4rem;position:relative;display:flex;flex-direction:column}
+.p-card.hot{background:#030f07;border:1.5px solid var(--green-border)}
+.p-card.kidsy{background:#100d00;border:1.5px solid var(--kids-border)}
+.p-badge{position:absolute;top:1.1rem;right:1rem;font-size:0.58rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;padding:0.22rem 0.55rem;border-radius:3px}
+.p-badge.g{background:var(--green);color:#000}
+.p-badge.k{background:var(--kids);color:#000}
+.p-plan{font-family:'Syne',sans-serif;font-weight:700;font-size:0.72rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--gray);margin-bottom:0.5rem}
+.p-card.hot .p-plan{color:var(--green)}
+.p-card.kidsy .p-plan{color:var(--kids)}
+.p-seats{display:inline-flex;align-items:center;gap:0.35rem;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:3px;padding:0.15rem 0.55rem;font-size:0.63rem;color:var(--gray);margin-bottom:0.9rem}
+.p-seats.sg{background:var(--green-muted);border-color:var(--green-border);color:var(--green)}
+.p-seats.sk{background:var(--kids-muted);border-color:var(--kids-border);color:var(--kids)}
+.pdot{width:4px;height:4px;border-radius:50%;background:currentColor;opacity:0.6}
+.p-price{font-family:'Syne',sans-serif;font-weight:800;font-size:2.2rem;letter-spacing:-0.04em;color:var(--white);line-height:1;margin-bottom:0.25rem}
+.p-price sup{font-size:0.95rem;vertical-align:super;font-weight:700}
+.p-price sub{font-size:0.75rem;color:var(--gray);font-family:'Inter',sans-serif;font-weight:300}
+.p-desc{font-size:0.7rem;color:var(--gray);margin-bottom:1.35rem;line-height:1.45}
+.p-div{height:1px;background:var(--border);margin-bottom:1.35rem}
+.p-features{list-style:none;display:flex;flex-direction:column;gap:0.5rem;margin-bottom:1.5rem;flex:1}
+.p-features li{font-size:0.75rem;color:var(--gray);display:flex;align-items:flex-start;gap:0.45rem;line-height:1.4}
+.p-features li.y{color:var(--white)}
+.ck{width:13px;height:13px;border-radius:50%;background:var(--green-muted);border:1px solid var(--green-border);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.ck svg{width:6px;height:6px;stroke:var(--green);fill:none;stroke-width:2.5}
+.cky{background:var(--kids-muted);border-color:var(--kids-border)}.cky svg{stroke:var(--kids)}
+.cx{width:13px;height:13px;border-radius:50%;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.cx svg{width:6px;height:6px;stroke:rgba(255,255,255,0.15);fill:none;stroke-width:2}
+.pb{width:100%;padding:0.72rem;border-radius:4px;font-family:'Inter',sans-serif;font-size:0.78rem;font-weight:600;cursor:pointer;transition:all 0.18s;border:1px solid var(--border);background:transparent;color:var(--gray-mid)}
+.pb:hover{border-color:var(--green-border);color:var(--green)}
+.pb.solid{background:var(--green);color:#000;border-color:var(--green)}.pb.solid:hover{background:var(--green-bright)}
+.pb.kidsbtn{background:var(--kids);color:#000;border-color:var(--kids)}.pb.kidsbtn:hover{background:#fcd34d}
+.p-note{margin-top:1.75rem;text-align:center;font-size:0.72rem;color:var(--gray)}
+.p-note strong{color:var(--gray-mid);font-weight:500}
+
+/* CONTACT */
+.cta-sec{position:relative;overflow:hidden;padding:8rem 3rem;text-align:center;border-top:1px solid var(--border)}
+.cta-sec::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 700px 500px at 50% 110%,rgba(0,230,118,0.07) 0%,transparent 65%)}
+.cta-sec h2{color:var(--white);margin-bottom:1.25rem}
+.cta-sec h2 span{color:var(--green)}
+.cta-sec>p{font-size:1rem;max-width:360px;margin-left:auto;margin-right:auto}
+.c-form{max-width:460px;margin:2.5rem auto 0;display:flex;flex-direction:column;gap:0.7rem;text-align:left}
+.c-form input,.c-form textarea{width:100%;padding:0.85rem 1rem;background:var(--off);border:1px solid var(--border);border-radius:4px;font-family:'Inter',sans-serif;font-size:0.875rem;color:var(--white);outline:none;resize:none;transition:border-color 0.2s}
+.c-form input:focus,.c-form textarea:focus{border-color:var(--green-border)}
+.c-form input::placeholder,.c-form textarea::placeholder{color:var(--gray)}
+.c-form textarea{height:96px}
+.c-row{display:grid;grid-template-columns:1fr 1fr;gap:0.7rem}
+footer{padding:2rem 3rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+footer p{font-size:0.75rem;color:var(--gray)}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+/* ═══ FULLSCREEN CHAT ═══ */
+#chat-fullscreen{
+  display:none;position:fixed;inset:0;z-index:9000;
+  background:var(--black);flex-direction:column;
+}
+#chat-fullscreen.open{display:flex}
+.cfs-header{
+  padding:1rem 1.5rem;background:#0a0a0a;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;flex-shrink:0;
+}
+.cfs-brand{display:flex;align-items:center;gap:0.7rem}
+.cfs-avatar{width:38px;height:38px;border-radius:50%;background:var(--green-muted);border:1px solid var(--green-border);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.cfs-avatar svg{width:18px;height:18px;stroke:var(--green);fill:none;stroke-width:2}
+.cfs-name{font-family:'Syne',sans-serif;font-weight:800;font-size:0.95rem;color:var(--white)}
+.cfs-status{font-size:0.68rem;color:var(--green);display:flex;align-items:center;gap:0.35rem;margin-top:0.1rem}
+.cfs-sdot{width:5px;height:5px;border-radius:50%;background:var(--green);animation:blink 2s infinite}
+.cfs-hbtns{display:flex;align-items:center;gap:0.6rem}
+.cfs-plan-badge{font-size:0.62rem;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;padding:0.22rem 0.65rem;border-radius:100px;border:1px solid var(--green-border);color:var(--green);background:var(--green-muted)}
+.cfs-plan-badge.free{color:var(--gray);border-color:var(--border);background:rgba(255,255,255,0.04)}
+.cfs-btn{background:transparent;border:1px solid var(--border);color:var(--gray-mid);padding:0.4rem 0.85rem;border-radius:4px;font-family:'Inter',sans-serif;font-size:0.75rem;cursor:pointer;transition:all 0.18s}
+.cfs-btn:hover{border-color:rgba(255,255,255,0.2);color:var(--white)}
+.cfs-close{background:none;border:none;color:var(--gray);font-size:1.2rem;cursor:pointer;padding:0.3rem;transition:color 0.18s;line-height:1}
+.cfs-close:hover{color:var(--white)}
+
+#cfs-messages{
+  flex:1;overflow-y:auto;padding:1.5rem;
+  display:flex;flex-direction:column;gap:1rem;
+  scrollbar-width:thin;scrollbar-color:rgba(255,255,255,0.08) transparent;
+  max-width:820px;width:100%;margin:0 auto;
+  align-self:center;
+}
+#cfs-messages::-webkit-scrollbar{width:4px}
+#cfs-messages::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.08);border-radius:4px}
+
+.cfs-msg{display:flex;flex-direction:column;gap:0.3rem;max-width:72%}
+.cfs-msg.bot{align-self:flex-start}
+.cfs-msg.user{align-self:flex-end}
+.cfs-bubble{
+  padding:0.85rem 1.1rem;
+  font-size:0.9rem;line-height:1.65;font-family:'Inter',sans-serif;
+  border-radius:14px;white-space:pre-wrap;word-break:break-word;
+}
+.cfs-msg.bot .cfs-bubble{background:#1a1a1a;color:var(--white);border-bottom-left-radius:4px}
+.cfs-msg.user .cfs-bubble{background:var(--green);color:#000;font-weight:500;border-bottom-right-radius:4px}
+.cfs-time{font-size:0.62rem;color:var(--gray);padding:0 0.35rem}
+.cfs-msg.user .cfs-time{text-align:right}
+
+.cfs-typing-wrap{align-self:flex-start}
+.cfs-typing{background:#1a1a1a;border-radius:14px;border-bottom-left-radius:4px;padding:0.85rem 1.1rem;display:inline-flex;gap:5px;align-items:center}
+.tdot2{width:7px;height:7px;border-radius:50%;background:var(--gray);animation:bounce 1.2s infinite}
+.tdot2:nth-child(2){animation-delay:0.15s}
+.tdot2:nth-child(3){animation-delay:0.3s}
+@keyframes bounce{0%,60%,100%{transform:translateY(0);opacity:0.4}30%{transform:translateY(-5px);opacity:1}}
+
+.cfs-sugs{
+  padding:0 1.5rem 0.75rem;
+  display:flex;flex-wrap:wrap;gap:0.5rem;
+  max-width:820px;width:100%;margin:0 auto;align-self:center;flex-shrink:0;
+}
+.sug{
+  background:rgba(0,230,118,0.07);border:1px solid rgba(0,230,118,0.2);
+  color:var(--green);font-family:'Inter',sans-serif;font-size:0.78rem;
+  padding:0.4rem 0.9rem;border-radius:100px;cursor:pointer;transition:all 0.18s;
+}
+.sug:hover{background:rgba(0,230,118,0.15)}
+.sug.study{background:rgba(251,191,36,0.08);border-color:rgba(251,191,36,0.25);color:var(--kids)}
+.sug.study:hover{background:rgba(251,191,36,0.16)}
+
+.cfs-bottom{
+  border-top:1px solid var(--border);background:#0a0a0a;
+  padding:1rem 1.5rem;flex-shrink:0;
+}
+.cfs-bottom-inner{
+  max-width:820px;margin:0 auto;
+  display:flex;gap:0.6rem;align-items:center;
+}
+.cfs-upload-btn{
+  width:40px;height:40px;flex-shrink:0;border-radius:8px;
+  background:#1a1a1a;border:1px solid var(--border);
+  display:none;align-items:center;justify-content:center;cursor:pointer;
+  transition:border-color 0.18s;
+}
+.cfs-upload-btn:hover{border-color:var(--green-border)}
+.cfs-upload-btn svg{width:16px;height:16px;stroke:var(--gray-mid);fill:none;stroke-width:2;stroke-linecap:round}
+.cfs-upload-btn input{display:none}
+#cfs-input{
+  flex:1;padding:0.75rem 1rem;background:#1a1a1a;
+  border:1px solid var(--border);border-radius:10px;
+  font-family:'Inter',sans-serif;font-size:0.9rem;color:var(--white);
+  outline:none;transition:border-color 0.2s;
+}
+#cfs-input:focus{border-color:var(--green-border)}
+#cfs-input::placeholder{color:var(--gray)}
+#cfs-input:disabled{opacity:0.4;cursor:not-allowed}
+#cfs-send{
+  width:40px;height:40px;flex-shrink:0;border-radius:10px;
+  background:var(--green);border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:all 0.18s;
+}
+#cfs-send:hover{background:var(--green-bright)}
+#cfs-send:disabled{opacity:0.4;cursor:not-allowed}
+#cfs-send svg{width:15px;height:15px;stroke:#000;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+
+/* ── UPGRADE WALL ── */
+.upgrade-wall{
+  align-self:center;width:100%;max-width:420px;
+  margin:0.5rem 0;
+  background:#0a1a0a;border:1px solid rgba(0,230,118,0.25);
+  border-radius:14px;padding:2rem;text-align:center;
+}
+.upgrade-wall h3{color:var(--white);margin-bottom:0.5rem;font-size:1rem}
+.upgrade-wall p{font-size:0.8rem;margin-bottom:1.5rem;line-height:1.6}
+.upgrade-wall-btns{display:flex;flex-direction:column;gap:0.5rem}
+.uw-btn{padding:0.72rem 1rem;border-radius:6px;font-family:'Inter',sans-serif;font-size:0.82rem;font-weight:600;cursor:pointer;transition:all 0.18s;border:none}
+.uw-btn.primary{background:var(--green);color:#000}
+.uw-btn.primary:hover{background:var(--green-bright)}
+.uw-btn.kids{background:rgba(251,191,36,0.15);color:var(--kids);border:1px solid rgba(251,191,36,0.3)}
+.uw-btn.kids:hover{background:rgba(251,191,36,0.25)}
+.uw-btn.reset{background:transparent;color:var(--gray);border:1px solid var(--border);font-size:0.75rem}
+.uw-btn.reset:hover{color:var(--white);border-color:rgba(255,255,255,0.15)}
+.msg-limit-warn{align-self:center;font-size:0.7rem;color:var(--kids);background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.2);padding:0.35rem 0.9rem;border-radius:100px}
+
+/* ── MINI CHAT BUBBLE ── */
+#chat-fab{
+  position:fixed;bottom:1.75rem;left:1.75rem;z-index:8999;
+  width:54px;height:54px;border-radius:50%;background:var(--green);
+  border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 24px rgba(0,230,118,0.3);transition:transform 0.2s;
+}
+#chat-fab:hover{transform:scale(1.08)}
+#chat-fab svg{width:24px;height:24px;stroke:#000;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.fab-notif{position:absolute;top:-3px;right:-3px;width:16px;height:16px;border-radius:50%;background:#ff4444;font-size:9px;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:center;border:2px solid var(--black)}
+
+/* ── EDIT FAB ── */
+#edit-fab{
+  position:fixed;bottom:1.75rem;right:1.75rem;z-index:8999;
+  width:44px;height:44px;border-radius:50%;background:#1a1a1a;
+  border:1px solid var(--border);cursor:pointer;
+  display:none;align-items:center;justify-content:center;
+  box-shadow:0 2px 12px rgba(0,0,0,0.4);transition:all 0.2s;
+}
+#edit-fab:hover{border-color:var(--green-border);transform:scale(1.08)}
+#edit-fab svg{width:16px;height:16px;stroke:var(--gray-mid);fill:none;stroke-width:2;stroke-linecap:round}
+
+/* ── EDIT PANEL ── */
+#edit-overlay{display:none;position:fixed;inset:0;z-index:9500;background:rgba(0,0,0,0.65);backdrop-filter:blur(4px)}
+#edit-overlay.open{display:block}
+#edit-panel{
+  display:none;position:fixed;top:50%;right:0;transform:translateY(-50%);
+  z-index:9600;width:320px;max-height:88vh;overflow-y:auto;
+  background:#0f0f0f;border:1px solid rgba(0,230,118,0.18);
+  border-right:none;border-radius:12px 0 0 12px;
+  box-shadow:-8px 0 40px rgba(0,0,0,0.6);
+}
+#edit-panel.open{display:block}
+.ep-head{padding:1.1rem 1.4rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.ep-title{font-family:'Syne',sans-serif;font-weight:700;font-size:0.9rem;color:var(--white)}
+.ep-title span{color:var(--green)}
+.ep-x{background:none;border:none;color:var(--gray);cursor:pointer;font-size:1.1rem;line-height:1;padding:0.2rem}
+.ep-x:hover{color:var(--white)}
+.ep-body{padding:1.25rem 1.4rem;display:flex;flex-direction:column;gap:1.1rem}
+.ep-sec{font-size:0.62rem;font-weight:600;letter-spacing:0.16em;text-transform:uppercase;color:var(--green);display:flex;align-items:center;gap:0.5rem;margin-bottom:0.4rem}
+.ep-sec::after{content:'';flex:1;height:1px;background:rgba(0,230,118,0.12)}
+.ep-field{display:flex;flex-direction:column;gap:0.35rem}
+.ep-field label{font-size:0.7rem;color:var(--gray-mid);font-weight:500}
+.ep-field input,.ep-field textarea,.ep-field select{
+  width:100%;padding:0.58rem 0.75rem;background:#1a1a1a;
+  border:1px solid rgba(255,255,255,0.07);border-radius:5px;
+  font-family:'Inter',sans-serif;font-size:0.8rem;color:var(--white);outline:none;resize:none;
+  transition:border-color 0.18s;
+}
+.ep-field input:focus,.ep-field textarea:focus{border-color:var(--green-border)}
+.ep-field textarea{height:72px}
+.ep-2col{display:grid;grid-template-columns:1fr 1fr;gap:0.6rem}
+.ep-color-field{display:flex;flex-direction:column;gap:0.35rem}
+.ep-color-field label{font-size:0.7rem;color:var(--gray-mid)}
+.ep-color-field input[type=color]{width:100%;height:34px;border:1px solid rgba(255,255,255,0.07);border-radius:5px;background:#1a1a1a;padding:2px 4px;cursor:pointer}
+.ep-apply{width:100%;padding:0.68rem;background:var(--green);color:#000;border:none;border-radius:5px;font-family:'Inter',sans-serif;font-size:0.82rem;font-weight:600;cursor:pointer;transition:all 0.18s}
+.ep-apply:hover{background:var(--green-bright)}
+.ep-save{width:100%;padding:0.62rem;background:#1a1a1a;color:var(--green);border:1px solid var(--green-border);border-radius:5px;font-family:'Inter',sans-serif;font-size:0.78rem;font-weight:600;cursor:pointer;transition:all 0.18s;margin-top:0.4rem}
+.ep-save:hover{background:var(--green-muted)}
+.ep-reset{width:100%;padding:0.58rem;background:transparent;color:var(--gray);border:1px solid var(--border);border-radius:5px;font-family:'Inter',sans-serif;font-size:0.75rem;cursor:pointer;transition:all 0.18s;margin-top:0.3rem}
+.ep-reset:hover{color:var(--white);border-color:rgba(255,255,255,0.15)}
+.ep-flash{font-size:0.7rem;color:var(--green);text-align:center;opacity:0;transition:opacity 0.3s;margin-top:0.3rem}
+.ep-info{font-size:0.7rem;color:var(--gray-mid);line-height:1.55;background:rgba(0,230,118,0.04);border:1px solid var(--green-border);border-radius:5px;padding:0.65rem 0.75rem}
+.ep-gate{padding:1.5rem 1.4rem;display:flex;flex-direction:column;gap:0.9rem}
+.ep-gate p{font-size:0.82rem;color:var(--gray-mid)}
+.ep-gate input{width:100%;padding:0.65rem 0.85rem;background:#1a1a1a;border:1px solid rgba(255,255,255,0.07);border-radius:5px;font-family:'Inter',sans-serif;font-size:0.85rem;color:var(--white);outline:none}
+.ep-gate button{width:100%;padding:0.68rem;background:var(--green);color:#000;border:none;border-radius:5px;font-family:'Inter',sans-serif;font-size:0.85rem;font-weight:600;cursor:pointer}
+.ep-err{font-size:0.72rem;color:#ff6b6b;display:none}
+
+@media(max-width:900px){nav{padding:1rem 1.5rem}.nav-links{display:none}.hero{padding:5rem 1.5rem 3rem}.stats-row{grid-template-columns:repeat(2,1fr)}.svc-grid{grid-template-columns:1fr}.steps-grid{grid-template-columns:1fr 1fr}.why-layout{grid-template-columns:1fr;gap:3rem}.p-grid{grid-template-columns:repeat(3,1fr)}.wrap,.process-bg,.pricing-bg{padding:4rem 1.5rem}.cta-sec{padding:5rem 1.5rem}footer{padding:1.5rem}}
+@media(max-width:560px){.p-grid{grid-template-columns:1fr 1fr}.steps-grid{grid-template-columns:1fr}.c-row{grid-template-columns:1fr}}
+@media(max-width:360px){.p-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="logo-wrap" href="#">
+    <svg width="30" height="32" viewBox="0 0 30 32" fill="none">
+      <path d="M2 10 L15 30 L28 10 L22 2 L8 2 Z" fill="none" stroke="var(--green)" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+      <polyline points="8,2 15,11 22,2" fill="none" stroke="var(--green)" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+    </svg>
+    <div class="logo-text">Apex <span>AI</span></div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#why">Why us</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <button class="nav-cta" onclick="openChat()">Get started →</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-glow"></div><div class="dotgrid"></div>
+  <div class="hero-inner">
+    <div class="tag"><div class="tdot"></div>AI Automation</div>
+    <h1>Automate<br>the <span class="green">grind.</span><br><span class="ghost">Scale fast.</span></h1>
+    <p class="hero-sub">We build AI-powered workflows that eliminate repetitive tasks — so your business runs smarter without hiring more staff.</p>
+    <div class="hero-btns">
+      <button class="btn-g" onclick="openChat()">Chat with us →</button>
+      <button class="btn-ghost" onclick="document.getElementById('services').scrollIntoView({behavior:'smooth'})">See what we do</button>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-row">
+  <div class="stat"><div class="stat-num">10+</div><div class="stat-label">Hours saved weekly</div></div>
+  <div class="stat"><div class="stat-num">5–7</div><div class="stat-label">Day turnaround</div></div>
+  <div class="stat"><div class="stat-num">$299</div><div class="stat-label">Starting price</div></div>
+  <div class="stat"><div class="stat-num">24/7</div><div class="stat-label">AI working for you</div></div>
+</div>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <div class="m-item">AI Automation<div class="m-sep"></div></div><div class="m-item">Lead Follow-Up<div class="m-sep"></div></div><div class="m-item">Customer Support<div class="m-sep"></div></div><div class="m-item">Social Media<div class="m-sep"></div></div><div class="m-item">Scheduling<div class="m-sep"></div></div><div class="m-item">Email Workflows<div class="m-sep"></div></div><div class="m-item">Analytics<div class="m-sep"></div></div>
+    <div class="m-item">AI Automation<div class="m-sep"></div></div><div class="m-item">Lead Follow-Up<div class="m-sep"></div></div><div class="m-item">Customer Support<div class="m-sep"></div></div><div class="m-item">Social Media<div class="m-sep"></div></div><div class="m-item">Scheduling<div class="m-sep"></div></div><div class="m-item">Email Workflows<div class="m-sep"></div></div><div class="m-item">Analytics<div class="m-sep"></div></div>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<section id="services"><div class="wrap">
+  <div class="label">What we offer</div>
+  <h2 style="margin-bottom:3rem;max-width:480px;color:var(--white)">Automation built around your business</h2>
+  <div class="svc-grid">
+    <div class="svc"><div class="svc-tag">01 — Support</div><h3 style="color:var(--white);margin-bottom:0.7rem">AI Customer Support</h3><p>Auto-respond to inquiries 24/7. Customers get instant answers while you focus on growth.</p></div>
+    <div class="svc"><div class="svc-tag">02 — Scheduling</div><h3 style="color:var(--white);margin-bottom:0.7rem">Booking Automation</h3><p>Automated reminders, confirmations, and follow-ups. Perfect for salons, contractors, and coaches.</p></div>
+    <div class="svc"><div class="svc-tag">03 — Sales</div><h3 style="color:var(--white);margin-bottom:0.7rem">Lead Follow-Up</h3><p>Never let a hot lead go cold. AI email sequences that nurture prospects automatically.</p></div>
+    <div class="svc"><div class="svc-tag">04 — Content</div><h3 style="color:var(--white);margin-bottom:0.7rem">Social Media Automation</h3><p>On-brand content generated and scheduled for your channels — without the daily grind.</p></div>
+  </div>
+</div></section>
+
+<!-- PROCESS -->
+<div id="process" class="process-bg"><div class="process-inner">
+  <div class="label">How it works</div>
+  <h2 style="color:var(--white);margin-bottom:0;max-width:440px">From zero to automated in days</h2>
+  <div class="steps-grid">
+    <div class="step-item"><div class="step-arrow"><svg viewBox="0 0 10 10" fill="none" stroke="#000" stroke-width="2"><polyline points="2,5 8,5"/><polyline points="5.5,2.5 8,5 5.5,7.5"/></svg></div><div class="step-n">01</div><h4 style="color:var(--white);margin-bottom:0.5rem">Discovery call</h4><p>We find out where your time is going and design a plan around your business.</p></div>
+    <div class="step-item"><div class="step-arrow"><svg viewBox="0 0 10 10" fill="none" stroke="#000" stroke-width="2"><polyline points="2,5 8,5"/><polyline points="5.5,2.5 8,5 5.5,7.5"/></svg></div><div class="step-n">02</div><h4 style="color:var(--white);margin-bottom:0.5rem">Custom build</h4><p>We build your workflow using leading AI tools. Zero code needed on your end.</p></div>
+    <div class="step-item"><div class="step-arrow"><svg viewBox="0 0 10 10" fill="none" stroke="#000" stroke-width="2"><polyline points="2,5 8,5"/><polyline points="5.5,2.5 8,5 5.5,7.5"/></svg></div><div class="step-n">03</div><h4 style="color:var(--white);margin-bottom:0.5rem">Launch & train</h4><p>We go live and walk you through everything so you feel in control.</p></div>
+    <div class="step-item"><div class="step-n">04</div><h4 style="color:var(--white);margin-bottom:0.5rem">Ongoing support</h4><p>We monitor and improve your automations as your business grows.</p></div>
+  </div>
+</div></div>
+
+<!-- WHY -->
+<section id="why"><div class="wrap">
+  <div class="why-layout">
+    <div class="why-left">
+      <div class="label">Why Apex AI</div>
+      <h2 style="color:var(--white);margin-bottom:1.25rem">Built for businesses with no time to waste</h2>
+      <p style="margin-bottom:2.5rem">Most automation tools are built for enterprise. Apex AI is built for the business owner doing it all alone.</p>
+      <button class="btn-g" onclick="openChat()">Start saving time →</button>
+    </div>
+    <div class="why-items">
+      <div class="why-item"><div class="why-ico"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div><h4 style="color:var(--white);margin-bottom:0.3rem">No tech skills needed</h4><p>We handle everything. You tell us what's taking too long — we fix it.</p></div></div>
+      <div class="why-item"><div class="why-ico"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div><h4 style="color:var(--white);margin-bottom:0.3rem">Flat affordable pricing</h4><p>Monthly plans from $19.99/mo. No hidden fees ever.</p></div></div>
+      <div class="why-item"><div class="why-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div><h4 style="color:var(--white);margin-bottom:0.3rem">Fast 5–7 day turnaround</h4><p>Most automations go live within a week of your first call.</p></div></div>
+      <div class="why-item"><div class="why-ico"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><div><h4 style="color:var(--white);margin-bottom:0.3rem">Made for small business</h4><p>Salons, restaurants, e-commerce, coaches — we specialize in your world.</p></div></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- PRICING -->
+<div id="pricing" class="pricing-bg"><div class="pricing-inner">
+  <div class="label">Pricing</div>
+  <h2 style="color:var(--white);margin-bottom:0.5rem">A plan for everyone</h2>
+  <p style="max-width:440px">From young entrepreneurs to growing families. Your data stays yours — always.</p>
+  <div class="p-grid">
+    <div class="p-card"><div class="p-plan">Free</div><div class="p-seats"><span class="pdot"></span>1 user</div><div class="p-price">$0<sub>/mo</sub></div><div class="p-desc">Try Apex AI — 10 chat messages/session</div><div class="p-div"></div><ul class="p-features"><li class="y"><span class="ck"><svg viewBox="0 0 10 10"><polyline points="2,5 4,8 8,2"/></svg></span>AI chatbot (10 msgs/session)</li><li class="y"><span class="ck"><svg viewBox="0 0 10 10"><polyline points="2,5 4,8 8,2"/></svg></span>1 automation workflow</li><li class="y"><span class="ck"><svg viewBox="0 0 10 10"><polyline points="2,5 4,8 8,2"/></svg></span>Basic email follow-up</li><li><span class="cx"><svg viewBox="0 0 10 10"><line x1="2" y1="2" x2="8" y2="8"/><line x1="8" y1="2" x2="2" y2="8"/></svg></span>Unlimited chat</li><li><span class="cx"><svg viewBox="0 0 10 10"><line x1="2" y1="2" x2="8" y2="8"/><line x1="8" y1="2" x2="2" y2="8"/></svg></span>Source uploads</li><li><span class="cx"><svg viewBox="0 0 10 10"><line x1="2" y1="2" x2="8" y2="8"/><line x1="8" y1="2" x2="2" y2="8"/></svg></span>Analytics dashboard</li></ul><button class="pb" onclick="openChat()">Start for free</button></div>
+    <div class="p-card kidsy"><div class="p-badge k">Students</div><div class="p-plan">Kids</div><div class="p-seats sk"><span class="pdot"></span>Ages 8–17</div><div class="p-price"><sup>$</sup>19<sub>.99/mo</sub></div><div class="p-desc">School projects & young entrepreneurs</div><div class="p-div"></div><ul class="p-features"><li class="y"><span class="ck cky"><svg viewBox="0 0 10 10"><polyline points="2,5 4,8 8,2"/></svg></span>Unlimited AI chat</li><li class="y"><span class="ck cky"><svg viewBox="0 0 10 10"><polyline points="2,5 4,8 8,2"/></svg></span>Quiz & test generator</li><li class="y"><span class="ck cky"><svg viewBox="0 0 10 10"><polyline points="2,5 4,8 8,2"/></svg></span>Flashcard builder</li><li class="y"><span class="ck cky"><svg viewBox="0 0 10 10"><polyline points="2,5 4,8 8,2"/></svg></span>Source uploads</li><li class="y"><span class="ck cky"><svg viewBox="0 0 10 10"><polyline points="2,5 4,8 8,2"/></svg></span>Parent controls</li><li><span class="cx"><svg viewBox="0 0 10 10"><line x1="2" y1="2" x2="8" y2="8"/><line x1="8" y1="2" x2="2" y2="8"/></svg></span>Business automations</li></ul><button class="pb kidsbtn" onclick="goToPlan('kids')">Get Kids plan</button></div>
+    <div class="p-card hot"><div class="p-badge g">Popular</div><div class="p-plan">Pro</div><div class="p-seats sg"><span class="pdot"></span>1 user</div><div class="p-price"><sup>$</sup>49<sub>.99/mo</sub></div><div class="p-desc">Everything to automate & scale</div><div class="p-div"></div><ul class="p-features"><li class="y"><span class="ck"><svg viewBox="0 0 10 10"><polyline points="2,5 4,8 8,2"/></svg></span>Unlimited AI chat</li><li class="y"><span class="ck"><svg viewBox="0 0 10 10"><polyline points="2,5 4,8 8,2"/></svg></span>Source uploads</li><li class="y"><span class="ck"><svg viewBox="0 0 10 10"><polyline points="2,5 4,8 8,2"/></svg></span>Unlimited automations</li><li class="y"><span class="ck"><svg viewBox="0 0 10 10"><polyline points="2,5 4,8 8,2"/></svg></span>Lead follow-up sequences</li><li class="y"><span class="ck"><svg viewBox="0 0 10 10"><polyline points="2,5 4,8 8,2"/></svg></span>Priority support</li><li class="y"><span class="ck"><svg viewBox="0 0 10 10"><polyline points="2,5 4,8 8,2"/></svg></span>Analytics dashboard</li></ul><button class="pb solid" onclick="goToPlan('pro')">Start Pro</button></div>
+    <div class="p-card"><div class="p-plan">Duo</div><div class="p-seats"><span class="pdot"></span>2 users</div><div class="p-price"><sup>$</sup>79<sub>.99/mo</sub></div><div class="p-desc">For partners & small teams</div><div class="p-div"></div><ul class="p-features"><li class="y"><span class="ck"><svg viewBox="0 0 10 10"><polyline points="2,5 4,8 8,2"/></svg></span>2 Pro accounts</li><li class="y"><span class="ck"><svg viewBox="0 0 10 10"><polyline points="2,5 4,8 8,2"/></svg></span>Unlimited AI chat</li><li class="y"><span class="ck"><svg viewBox="0 0 10 10"><polyline points="2,5 4,8 8,2"/></svg></span>Source uploads</li><li class="y"><span class="ck"><svg viewBox="0 0 10 10"><polyline points="2,5 4,8 8,2"/></svg></span>Shared dashboard</li><li class="y"><span class="ck"><svg viewBox="0 0 10 10"><polyline points="2,5 4,8 8,2"/></svg></span>All Pro features</li><li><span class="cx"><svg viewBox="0 0 10 10"><line x1="2" y1="2" x2="8" y2="8"/><line x1="8" y1="2" x2="2" y2="8"/></svg></span>Strategy call</li></ul><button class="pb" onclick="goToPlan('duo')">Get Duo — save $20</button></div>
+    <div class="p-card"><div class="p-plan">Family</div><div class="p-seats"><span class="pdot"></span>Up to 4 users</div><div class="p-price"><sup>$</sup>129<sub>.99/mo</sub></div><div class="p-desc">One plan for the whole family</div><div class="p-div"></div><ul class="p-features"><li class="y"><span class="ck"><svg viewBox="0 0 10 10"><polyline points="2,5 4,8 8,2"/></svg></span>4 Pro accounts</li><li class="y"><span class="ck"><svg viewBox="0 0 10 10"><polyline points="2,5 4,8 8,2"/></svg></span>Kids plan included free</li><li class="y"><span class="ck"><svg viewBox="0 0 10 10"><polyline points="2,5 4,8 8,2"/></svg></span>Unlimited AI chat</li><li class="y"><span class="ck"><svg viewBox="0 0 10 10"><polyline points="2,5 4,8 8,2"/></svg></span>Source uploads</li><li class="y"><span class="ck"><svg viewBox="0 0 10 10"><polyline points="2,5 4,8 8,2"/></svg></span>Monthly strategy call</li><li class="y"><span class="ck"><svg viewBox="0 0 10 10"><polyline points="2,5 4,8 8,2"/></svg></span>Account manager</li></ul><button class="pb" onclick="goToPlan('family')">Get Family — save $70</button></div>
+  </div>
+  <p class="p-note">No contracts · Cancel anytime · <strong>Your data stays yours — always</strong></p>
+</div></div>
+
+<!-- CONTACT -->
+<section id="contact" class="cta-sec">
+  <h2 style="color:var(--white);margin-bottom:1.25rem">Ready to save <span>10+ hours</span> a week?</h2>
+  <p>Book a free 20-minute call. No pressure, no commitment.</p>
+  <div style="margin-top:1.5rem;display:inline-flex;flex-direction:column;align-items:center;gap:0.3rem">
+    <p style="font-size:0.75rem;color:var(--gray);letter-spacing:0.06em;text-transform:uppercase;font-weight:500">CEO &amp; Founder</p>
+    <p style="font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;color:var(--white)">Myles Cohn</p>
+    <a href="tel:6197437882" style="font-size:0.92rem;color:var(--green);text-decoration:none;font-weight:500">619-743-7882</a>
+  </div>
+  <div class="c-form">
+    <div class="c-row"><input type="text" placeholder="Your name"/><input type="email" placeholder="Email address"/></div>
+    <input type="text" placeholder="Business type (e.g. salon, e-commerce...)"/>
+    <textarea placeholder="What's eating up most of your time right now?"></textarea>
+    <button class="btn-g" style="width:100%;padding:0.95rem;font-size:0.9rem;border-radius:4px;border:none;cursor:pointer">Send message →</button>
+  </div>
+</section>
+
+<footer>
+  <a class="logo-wrap" href="#" style="text-decoration:none">
+    <svg width="24" height="26" viewBox="0 0 30 32" fill="none">
+      <path d="M2 10 L15 30 L28 10 L22 2 L8 2 Z" fill="none" stroke="var(--green)" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+      <polyline points="8,2 15,11 22,2" fill="none" stroke="var(--green)" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+    </svg>
+    <div class="logo-text" style="font-size:0.95rem">Apex <span>AI</span></div>
+  </a>
+  <p>© 2025 Apex AI. All rights reserved.</p>
+</footer>
+
+<!-- ═══════════════════════════════
+  FULLSCREEN CHAT
+═══════════════════════════════ -->
+<div id="chat-fullscreen">
+
+  <div class="cfs-header">
+    <div class="cfs-brand">
+      <div class="cfs-avatar">
+        <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      </div>
+      <div>
+        <div class="cfs-name">Apex <span style="color:var(--green)">AI</span> Assistant</div>
+        <div class="cfs-status"><span class="cfs-sdot"></span>Online</div>
+      </div>
+    </div>
+    <div class="cfs-hbtns">
+      <span id="plan-badge" class="cfs-plan-badge free">Free</span>
+      <button class="cfs-btn" onclick="document.getElementById('chat-fullscreen').classList.remove('open');document.body.style.overflow=''">Minimise</button>
+      <button class="cfs-close" onclick="document.getElementById('chat-fullscreen').classList.remove('open');document.body.style.overflow=''">✕</button>
+    </div>
+  </div>
+
+  <div id="cfs-messages"></div>
+
+  <div class="cfs-sugs" id="cfs-sugs">
+    <button class="sug" onclick="pickSug(this)">What do you offer?</button>
+    <button class="sug" onclick="pickSug(this)">How much does it cost?</button>
+    <button class="sug" onclick="pickSug(this)">How do I get started?</button>
+    <button class="sug" onclick="pickSug(this)">Tell me about Pro</button>
+    <button class="sug" onclick="pickSug(this)">Do you have a kids plan?</button>
+    <button class="sug study" onclick="pickSug(this)">🎓 I'm a student — help me study</button>
+  </div>
+
+  <div class="cfs-bottom">
+    <div class="cfs-bottom-inner">
+      <label class="cfs-upload-btn" id="upload-btn" title="Upload a source file (TXT, MD, CSV)">
+        <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <input type="file" accept=".txt,.md,.csv" id="file-input" onchange="handleUpload(this.files[0])"/>
+      </label>
+      <input id="cfs-input" type="text" placeholder="Message Apex AI..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMsg()}"/>
+      <button id="cfs-send" onclick="sendMsg()">
+        <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<!-- Chat FAB -->
+<button id="chat-fab" onclick="openChat()" title="Chat with Apex AI">
+  <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+  <div class="fab-notif" id="fab-notif">1</div>
+</button>
+
+<!-- Edit FAB -->
+<button id="edit-fab" onclick="openEditor()" title="Edit website">
+  <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+</button>
+
+<!-- Edit Panel -->
+<div id="edit-overlay" onclick="closeEditor()"></div>
+<div id="edit-panel">
+  <div id="ep-gate">
+    <div class="ep-head" style="border:none;padding-bottom:0.5rem">
+      <div class="ep-title">Apex <span>AI</span> Editor</div>
+    </div>
+    <div class="ep-gate">
+      <p>Enter your editor password to make changes.</p>
+      <input type="password" id="ep-pw" placeholder="Password" onkeydown="if(event.key==='Enter')unlockEditor()"/>
+      <button onclick="unlockEditor()">Unlock →</button>
+      <div class="ep-err" id="ep-err">Wrong password. Try again.</div>
+    </div>
+  </div>
+  <div id="ep-editor" style="display:none">
+    <div class="ep-head">
+      <div class="ep-title">Apex <span>AI</span> Editor</div>
+      <button class="ep-x" onclick="closeEditor()">✕</button>
+    </div>
+    <div class="ep-body">
+
+      <div>
+        <div class="ep-sec">Hero</div>
+        <div style="display:flex;flex-direction:column;gap:0.6rem">
+          <div class="ep-field"><label>Headline line 1</label><input id="e-h1" placeholder="Automate"/></div>
+          <div class="ep-field"><label>Green word</label><input id="e-green" placeholder="grind."/></div>
+          <div class="ep-field"><label>Subheading</label><textarea id="e-sub"></textarea></div>
+          <div class="ep-field"><label>CTA button text</label><input id="e-btn" placeholder="Chat with us →"/></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="ep-sec">Colors</div>
+        <div class="ep-2col">
+          <div class="ep-color-field"><label>Accent</label><input type="color" id="e-accent" value="#00e676"/></div>
+          <div class="ep-color-field"><label>Background</label><input type="color" id="e-bg" value="#070707"/></div>
+          <div class="ep-color-field"><label>Text</label><input type="color" id="e-text" value="#edeae2"/></div>
+          <div class="ep-color-field"><label>Cards</label><input type="color" id="e-card" value="#111111"/></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="ep-sec">Pricing</div>
+        <div style="display:flex;flex-direction:column;gap:0.6rem">
+          <div class="ep-field"><label>Kids ($/mo)</label><input id="e-kids" placeholder="19.99"/></div>
+          <div class="ep-field"><label>Pro ($/mo)</label><input id="e-pro" placeholder="49.99"/></div>
+          <div class="ep-field"><label>Duo ($/mo)</label><input id="e-duo" placeholder="79.99"/></div>
+          <div class="ep-field"><label>Family ($/mo)</label><input id="e-fam" placeholder="129.99"/></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="ep-sec">AI Knowledge</div>
+        <div style="display:flex;flex-direction:column;gap:0.6rem">
+          <div class="ep-field"><label>Custom knowledge (paste FAQs, policies, etc.)</label><textarea id="e-knowledge" style="height:100px" placeholder="e.g. We're open 9am–5pm PST. We specialize in restaurants..."></textarea></div>
+          <div class="ep-info">💡 The chatbot will use this as its primary source when answering visitors.</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="ep-sec">Student Mode</div>
+        <div style="display:flex;flex-direction:column;gap:0.6rem">
+          <div class="ep-field"><label>Subjects (one per line)</label><textarea id="e-subjects" style="height:80px" placeholder="Math&#10;History&#10;Biology&#10;English"></textarea></div>
+          <div class="ep-field"><label>Grade level</label>
+            <select id="e-grade">
+              <option value="">Select...</option>
+              <option>Elementary (K–5)</option>
+              <option>Middle School (6–8)</option>
+              <option>High School (9–12)</option>
+              <option>College</option>
+            </select>
+          </div>
+          <div class="ep-field"><label>Study instructions (optional)</label><textarea id="e-study" placeholder="e.g. Use multiple choice. Always explain answers."></textarea></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="ep-sec">Payment Links</div>
+        <div style="display:flex;flex-direction:column;gap:0.6rem">
+          <div class="ep-field"><label>Kids plan — Stripe link</label><input id="e-link-kids" placeholder="https://buy.stripe.com/..."/></div>
+          <div class="ep-field"><label>Pro plan — Stripe link</label><input id="e-link-pro" placeholder="https://buy.stripe.com/..."/></div>
+          <div class="ep-field"><label>Duo plan — Stripe link</label><input id="e-link-duo" placeholder="https://buy.stripe.com/..."/></div>
+          <div class="ep-field"><label>Family plan — Stripe link</label><input id="e-link-fam" placeholder="https://buy.stripe.com/..."/></div>
+          <div class="ep-info">💳 Get payment links free at <strong>stripe.com</strong> → Products → Payment Links. Paste each URL above and save.</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="ep-sec">API Key</div>
+        <div class="ep-field"><label>Anthropic API Key</label><input type="password" id="e-apikey" placeholder="sk-ant-..."/></div>
+        <div class="ep-info" style="margin-top:0.5rem">Get a free key at <strong>console.anthropic.com</strong>. Required for the chatbot to work.</div>
+      </div>
+
+      <div>
+        <div class="ep-sec">Actions</div>
+        <button class="ep-apply" onclick="applyEdits()">Apply Changes</button>
+        <button class="ep-save" onclick="saveEdits()">Save Everything</button>
+        <button class="ep-reset" onclick="if(confirm('Reset all edits?')){localStorage.clear();location.reload()}">Reset to Default</button>
+        <div class="ep-flash" id="ep-flash">✓ Saved!</div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════
+   APEX AI — CORE APP
+═══════════════════════════════════════════ */
+
+// ── CONFIG ──
+const FREE_LIMIT = 10;
+const PLANS = ['free','kids','pro','duo','family'];
+const PLAN_LABELS = {free:'Free',kids:'Kids ✦',pro:'Pro ✦',duo:'Duo ✦',family:'Family ✦'};
+
+// ── STATE (persisted) ──
+let apiKey     = localStorage.getItem('apex_apikey') || '';
+let plan       = localStorage.getItem('apex_plan')   || 'free';
+let knowledge  = localStorage.getItem('apex_knowledge') || '';
+let subjects   = localStorage.getItem('apex_subjects')  || '';
+let grade      = localStorage.getItem('apex_grade')     || '';
+let studyNotes = localStorage.getItem('apex_study')     || '';
+let stripeLinks = JSON.parse(localStorage.getItem('apex_stripe') || '{}');
+
+// ── SESSION STATE ──
+let messages   = [];        // {role, content}
+let freeUsed   = parseInt(sessionStorage.getItem('apex_free') || '0');
+let uploadedText = '';
+let chatStarted = false;
+let limited    = false;
+
+function isPremium(){ return plan !== 'free'; }
+function remaining(){ return Math.max(0, FREE_LIMIT - freeUsed); }
+
+/* ── BUILD SYSTEM PROMPT ── */
+function buildSystem(){
+  let s = `You are the friendly, helpful AI assistant for Apex AI — a company that builds AI-powered automation for small businesses.
+
+## About Apex AI
+- Services: AI Customer Support, Booking Automation, Lead Follow-Up, Social Media Automation
+- Process: Discovery call → Custom build (5–7 days) → Launch & train → Ongoing support
+- No coding needed — we handle everything
+
+## Pricing
+- Free: $0/mo — 10 AI chat messages/session, 1 automation workflow
+- Kids: $19.99/mo — unlimited chat, quiz/flashcard generator, source uploads, parent controls (ages 8–17)
+- Pro: $49.99/mo — unlimited chat, source uploads, unlimited automations, lead follow-up, analytics
+- Duo: $79.99/mo — 2 Pro accounts, shared dashboard, saves $20
+- Family: $129.99/mo — 4 Pro accounts + Kids plan free, account manager
+
+## Rules
+- Never mention employee names or phone numbers
+- If they want human help, direct to the contact form
+- Be concise, warm, and helpful
+- Never invent information`;
+
+  if(knowledge.trim()) s += `\n\n## Custom Knowledge (use this first)\n${knowledge}`;
+
+  if(subjects.trim()) s += `\n\n## Student Mode
+When a student asks for help studying, switch into tutor mode. You can:
+- Generate practice quizzes (multiple choice + short answer)
+- Create flashcards
+- Explain concepts clearly at grade level
+- Give hints without giving away answers
+- Check answers and explain corrections
+- Be encouraging and make learning fun
+
+Available subjects: ${subjects.replace(/\n/g,', ')}
+${grade ? `Grade level: ${grade}` : ''}
+${studyNotes ? `Instructions: ${studyNotes}` : ''}`;
+
+  if(uploadedText) s += `\n\n## Uploaded Source Document\n${uploadedText.slice(0,6000)}`;
+
+  return s;
+}
+
+/* ── OPEN / CLOSE CHAT ── */
+function openChat(){
+  document.getElementById('chat-fullscreen').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  document.getElementById('fab-notif').style.display = 'none';
+  updatePlanBadge();
+  if(isPremium()) document.getElementById('upload-btn').style.display = 'flex';
+  if(!chatStarted){
+    chatStarted = true;
+    const planMsg = isPremium()
+      ? `You're on the **${PLAN_LABELS[plan]}** plan — unlimited conversations.`
+      : `You're on the **Free** plan — ${FREE_LIMIT} messages per session.`;
+    setTimeout(()=> addBot(`Hey! 👋 I'm the Apex AI assistant. ${planMsg}\n\nHow can I help you today?`), 350);
+  }
+  setTimeout(()=> document.getElementById('cfs-input').focus(), 400);
+}
+
+function updatePlanBadge(){
+  const b = document.getElementById('plan-badge');
+  b.textContent = PLAN_LABELS[plan] || 'Free';
+  b.className = isPremium() ? 'cfs-plan-badge' : 'cfs-plan-badge free';
+}
+
+/* ── SUGGESTIONS ── */
+function pickSug(btn){
+  document.getElementById('cfs-sugs').style.display = 'none';
+  const text = btn.textContent.replace('🎓 ','');
+  submitMessage(text);
+}
+
+/* ── SEND ── */
+function sendMsg(){
+  const inp = document.getElementById('cfs-input');
+  const text = inp.value.trim();
+  if(!text || limited) return;
+  inp.value = '';
+  document.getElementById('cfs-sugs').style.display = 'none';
+  submitMessage(text);
+}
+
+function submitMessage(text){
+  if(limited) return;
+
+  // Check free limit
+  if(!isPremium()){
+    if(freeUsed >= FREE_LIMIT){
+      showUpgradeWall();
+      return;
+    }
+    freeUsed++;
+    sessionStorage.setItem('apex_free', freeUsed);
+    // Show warning at 2 left
+    if(freeUsed === FREE_LIMIT - 2) showLimitWarn();
+  }
+
+  addUser(text);
+  messages.push({role:'user', content:text});
+  showTyping();
+  callAPI();
+}
+
+/* ── RENDER MESSAGES ── */
+function addUser(text){
+  const msgs = document.getElementById('cfs-messages');
+  const d = document.createElement('div');
+  d.className = 'cfs-msg user';
+  d.innerHTML = `<div class="cfs-bubble">${esc(text)}</div><div class="cfs-time">${time()}</div>`;
+  msgs.appendChild(d);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function addBot(text){
+  removeTyping();
+  const msgs = document.getElementById('cfs-messages');
+  const d = document.createElement('div');
+  d.className = 'cfs-msg bot';
+  // Convert **bold** markdown
+  const html = esc(text).replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>');
+  d.innerHTML = `<div class="cfs-bubble">${html}</div><div class="cfs-time">${time()}</div>`;
+  msgs.appendChild(d);
+  msgs.scrollTop = msgs.scrollHeight;
+  messages.push({role:'assistant', content:text});
+}
+
+function showTyping(){
+  removeTyping();
+  const msgs = document.getElementById('cfs-messages');
+  const d = document.createElement('div');
+  d.className = 'cfs-typing-wrap'; d.id = 'typing';
+  d.innerHTML = `<div class="cfs-typing"><div class="tdot2"></div><div class="tdot2"></div><div class="tdot2"></div></div>`;
+  msgs.appendChild(d);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function removeTyping(){
+  const t = document.getElementById('typing');
+  if(t) t.remove();
+}
+
+/* ── FREE LIMIT UI ── */
+function showLimitWarn(){
+  const msgs = document.getElementById('cfs-messages');
+  const d = document.createElement('div');
+  d.className = 'msg-limit-warn';
+  d.textContent = `⚠️ ${FREE_LIMIT - freeUsed} free messages left this session`;
+  msgs.appendChild(d);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function showUpgradeWall(){
+  limited = true;
+  document.getElementById('cfs-input').disabled = true;
+  document.getElementById('cfs-send').disabled = true;
+  document.getElementById('cfs-input').placeholder = 'Upgrade to keep chatting...';
+  const msgs = document.getElementById('cfs-messages');
+  const d = document.createElement('div');
+  d.className = 'upgrade-wall';
+  d.innerHTML = `
+    <div style="font-size:1.8rem;margin-bottom:0.75rem">🔒</div>
+    <h3>You've reached your free limit</h3>
+    <p>Free plan includes ${FREE_LIMIT} messages per session. Upgrade for unlimited conversations, source uploads, and more.</p>
+    <div class="upgrade-wall-btns">
+      <button class="uw-btn primary" onclick="upgradePlan('pro')">⚡ Upgrade to Pro — $49.99/mo</button>
+      <button class="uw-btn kids" onclick="upgradePlan('kids')">🎓 Kids Plan — $19.99/mo</button>
+      <button class="uw-btn reset" onclick="resetFreeChat()">Start a new free chat</button>
+    </div>
+    <p style="font-size:0.65rem;color:var(--gray);margin-top:0.75rem">No credit card required to start</p>`;
+  msgs.appendChild(d);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function resetFreeChat(){
+  freeUsed = 0; limited = false;
+  sessionStorage.setItem('apex_free','0');
+  messages = [];
+  document.getElementById('cfs-messages').innerHTML = '';
+  document.getElementById('cfs-sugs').style.display = 'flex';
+  document.getElementById('cfs-input').disabled = false;
+  document.getElementById('cfs-send').disabled = false;
+  document.getElementById('cfs-input').placeholder = 'Message Apex AI...';
+  chatStarted = false;
+  openChat();
+}
+
+// Called from pricing page buttons — goes to Stripe or scrolls to chat
+function goToPlan(p){
+  const link = stripeLinks[p];
+  if(link && link.startsWith('http')){
+    window.open(link, '_blank');
+  } else {
+    // No payment link yet — open chat and offer upgrade
+    openChat();
+    setTimeout(()=> addBot(`You selected the **${PLAN_LABELS[p]}** plan! To complete your subscription, please fill out the contact form or call us directly. Once payment is confirmed we'll activate your plan right away.`), 600);
+  }
+}
+
+function upgradePlan(p){
+  const link = stripeLinks[p];
+  if(link && link.startsWith('http')){
+    // Open Stripe payment page in new tab
+    window.open(link, '_blank');
+    // Show a holding message while they complete payment
+    removeTyping();
+    addBot(`⚡ Opening the **${PLAN_LABELS[p]}** checkout page...\n\nOnce your payment is complete, come back here and your plan will be activated. If you have any issues, fill out the contact form and we'll sort it out.`);
+    return;
+  }
+  // No Stripe link yet — simulate upgrade (for testing)
+  plan = p;
+  localStorage.setItem('apex_plan', p);
+  freeUsed = 0; limited = false;
+  sessionStorage.setItem('apex_free','0');
+  document.querySelectorAll('.upgrade-wall,.msg-limit-warn').forEach(el=>el.remove());
+  document.getElementById('cfs-input').disabled = false;
+  document.getElementById('cfs-send').disabled = false;
+  document.getElementById('cfs-input').placeholder = 'Message Apex AI...';
+  if(isPremium()) document.getElementById('upload-btn').style.display = 'flex';
+  updatePlanBadge();
+  addBot(`🎉 You're now on the **${PLAN_LABELS[p]}** plan! Unlimited conversations unlocked.\n\n(Note: Payment links not set up yet — contact us at the form below to complete your subscription.)`);
+}
+
+/* ── FILE UPLOAD ── */
+function handleUpload(file){
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    uploadedText = e.target.result;
+    addBot(`📎 Source uploaded: **${file.name}**\n\nI'll use this as my primary knowledge source. Ask me anything about it!`);
+  };
+  reader.readAsText(file);
+}
+
+/* ── CALL ANTHROPIC API ── */
+async function callAPI(){
+  const hist = messages.slice(isPremium() ? -20 : -8);
+  try {
+    const res = await fetch('/.netlify/functions/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: isPremium() ? 1024 : 400,
+        system: buildSystem(),
+        messages: hist
+      })
+    });
+    if(!res.ok){
+      const err = await res.json().catch(()=>({}));
+      throw new Error(err?.error?.message || 'HTTP ' + res.status);
+    }
+    const data = await res.json();
+    const reply = data.content?.[0]?.text || "I couldn't generate a response. Please try again.";
+    addBot(reply);
+  } catch(err){
+    removeTyping();
+    addBot('⚠️ Could not connect. Make sure the site is live on Netlify with your API key added as an environment variable. (' + err.message + ')');
+  }
+}
+
+/* ═══════════════════════════════════
+   EDITOR
+═══════════════════════════════════ */
+const EP_PW = 'apexai2025';
+let editorUnlocked = false;
+
+function openEditor(){
+  document.getElementById('edit-panel').classList.add('open');
+  document.getElementById('edit-overlay').classList.add('open');
+  if(editorUnlocked) loadEditorValues();
+}
+
+function closeEditor(){
+  document.getElementById('edit-panel').classList.remove('open');
+  document.getElementById('edit-overlay').classList.remove('open');
+}
+
+function unlockEditor(){
+  const pw = document.getElementById('ep-pw').value;
+  if(pw === EP_PW){
+    document.getElementById('ep-gate').style.display = 'none';
+    document.getElementById('ep-editor').style.display = 'block';
+    editorUnlocked = true;
+    loadEditorValues();
+  } else {
+    document.getElementById('ep-err').style.display = 'block';
+  }
+}
+
+function loadEditorValues(){
+  // Hero
+  const h1 = document.querySelector('.hero h1');
+  if(h1){
+    document.getElementById('e-h1').value = h1.childNodes[0]?.textContent?.trim().replace('\n','') || '';
+    document.getElementById('e-green').value = h1.querySelector('.green')?.textContent || '';
+  }
+  const sub = document.querySelector('.hero-sub');
+  if(sub) document.getElementById('e-sub').value = sub.textContent;
+  const btn = document.querySelector('.hero-btns .btn-g');
+  if(btn) document.getElementById('e-btn').value = btn.textContent;
+  // Stored values
+  document.getElementById('e-knowledge').value = knowledge;
+  document.getElementById('e-subjects').value = subjects;
+  document.getElementById('e-grade').value = grade;
+  document.getElementById('e-study').value = studyNotes;
+  document.getElementById('e-apikey').value = apiKey;
+  // Stripe links
+  if(stripeLinks.kids)   document.getElementById('e-link-kids').value = stripeLinks.kids;
+  if(stripeLinks.pro)    document.getElementById('e-link-pro').value  = stripeLinks.pro;
+  if(stripeLinks.duo)    document.getElementById('e-link-duo').value  = stripeLinks.duo;
+  if(stripeLinks.family) document.getElementById('e-link-fam').value  = stripeLinks.family;
+}
+
+function applyEdits(){
+  // Hero
+  const h1El = document.querySelector('.hero h1');
+  const h1v = document.getElementById('e-h1').value;
+  const gv  = document.getElementById('e-green').value;
+  if(h1El && h1v) h1El.childNodes[0].textContent = h1v + '\n';
+  if(h1El && gv){ const gs = h1El.querySelector('.green'); if(gs) gs.textContent = gv; }
+  const subv = document.getElementById('e-sub').value;
+  const subEl = document.querySelector('.hero-sub');
+  if(subEl && subv) subEl.textContent = subv;
+  const btnv = document.getElementById('e-btn').value;
+  document.querySelectorAll('.btn-g').forEach(b=>{ if(b.textContent.includes('Chat')||b.textContent.includes('saving')) b.textContent = btnv; });
+  // Colors
+  const acc = document.getElementById('e-accent').value;
+  const bg  = document.getElementById('e-bg').value;
+  const tx  = document.getElementById('e-text').value;
+  const ca  = document.getElementById('e-card').value;
+  const r = document.documentElement.style;
+  r.setProperty('--green', acc);
+  r.setProperty('--green-bright', acc);
+  r.setProperty('--black', bg);
+  r.setProperty('--white', tx);
+  r.setProperty('--card', ca);
+  // Pricing
+  const pmap = [{id:'e-kids',sel:'.p-card.kidsy'},{id:'e-pro',sel:'.p-card.hot'},{id:'e-duo',sel:'.p-grid .p-card:nth-child(4)'},{id:'e-fam',sel:'.p-grid .p-card:nth-child(5)'}];
+  pmap.forEach(({id,sel})=>{
+    const v = document.getElementById(id).value;
+    if(!v) return;
+    const card = document.querySelector(sel);
+    if(!card) return;
+    const pp = card.querySelector('.p-price');
+    if(!pp) return;
+    const [d,c] = v.split('.');
+    pp.innerHTML = d==='0' ? `$0<sub>/mo</sub>` : `<sup>$</sup>${d}<sub>${c?'.'+c:''}/mo</sub>`;
+  });
+}
+
+function saveEdits(){
+  applyEdits();
+  // Persist AI settings
+  apiKey     = document.getElementById('e-apikey').value.trim();
+  knowledge  = document.getElementById('e-knowledge').value;
+  subjects   = document.getElementById('e-subjects').value;
+  grade      = document.getElementById('e-grade').value;
+  studyNotes = document.getElementById('e-study').value;
+  stripeLinks = {
+    kids:   document.getElementById('e-link-kids').value.trim(),
+    pro:    document.getElementById('e-link-pro').value.trim(),
+    duo:    document.getElementById('e-link-duo').value.trim(),
+    family: document.getElementById('e-link-fam').value.trim(),
+  };
+  localStorage.setItem('apex_apikey',  apiKey);
+  localStorage.setItem('apex_knowledge', knowledge);
+  localStorage.setItem('apex_subjects',  subjects);
+  localStorage.setItem('apex_grade',     grade);
+  localStorage.setItem('apex_study',     studyNotes);
+  localStorage.setItem('apex_stripe',    JSON.stringify(stripeLinks));
+  // Persist UI edits
+  const ed = {
+    h1: document.getElementById('e-h1').value,
+    green: document.getElementById('e-green').value,
+    sub: document.getElementById('e-sub').value,
+    btn: document.getElementById('e-btn').value,
+    accent: document.getElementById('e-accent').value,
+    bg: document.getElementById('e-bg').value,
+    text: document.getElementById('e-text').value,
+    card: document.getElementById('e-card').value,
+    kids: document.getElementById('e-kids').value,
+    pro: document.getElementById('e-pro').value,
+    duo: document.getElementById('e-duo').value,
+    fam: document.getElementById('e-fam').value,
+  };
+  localStorage.setItem('apex_ui', JSON.stringify(ed));
+  const f = document.getElementById('ep-flash');
+  f.style.opacity = '1';
+  setTimeout(()=> f.style.opacity = '0', 2500);
+}
+
+// Restore saved UI on load
+window.addEventListener('DOMContentLoaded', ()=>{
+  const raw = localStorage.getItem('apex_ui');
+  if(!raw) return;
+  const ed = JSON.parse(raw);
+  // Populate fields silently and apply
+  const set = (id,v)=>{ const el=document.getElementById(id); if(el&&v) el.value=v; };
+  set('e-h1',ed.h1); set('e-green',ed.green); set('e-sub',ed.sub); set('e-btn',ed.btn);
+  set('e-accent',ed.accent); set('e-bg',ed.bg); set('e-text',ed.text); set('e-card',ed.card);
+  set('e-kids',ed.kids); set('e-pro',ed.pro); set('e-duo',ed.duo); set('e-fam',ed.fam);
+  editorUnlocked = true;
+  applyEdits();
+});
+
+/* ── HELPERS ── */
+function esc(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function time(){ const d=new Date(); return `${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}`; }
+
+/* ── SECRET EDITOR SHORTCUT: hold A + E together ── */
+const _keys = new Set();
+document.addEventListener('keydown', e => {
+  _keys.add(e.key.toLowerCase());
+  if(_keys.has('a') && _keys.has('e')){
+    const fab = document.getElementById('edit-fab');
+    fab.style.display = fab.style.display === 'flex' ? 'none' : 'flex';
+  }
+});
+document.addEventListener('keyup', e => _keys.delete(e.key.toLowerCase()));
+</script>
+</body>
+</html>
